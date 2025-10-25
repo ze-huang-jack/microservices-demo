@@ -1,0 +1,38 @@
+# gateway-service/src/main/resources/application.yml
+server:
+  port: 9999
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      routes:
+        # 路由 User Service
+        - id: user-service
+          uri: lb://user-service  # lb = load balance
+          predicates:
+            - Path=/user/**
+          filters:
+            - StripPrefix=0
+
+        # 路由 Order Service
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/order/**
+          filters:
+            - StripPrefix=0
+
+        # 路由 Eureka 仪表盘（可选）
+        - id: eureka-dashboard
+          uri: http://localhost:8761
+          predicates:
+            - Path=/eureka/**
+          filters:
+            - StripPrefix=0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
